@@ -75,7 +75,7 @@ export default function OfferDetail() {
     }
   }
 
-  const canSubmit = offer?.status === '草稿'
+  const canSubmit = offer?.status === '草稿' || offer?.status === '已驳回'
   const canApprove = offer?.status === '审批中'
   const canReject = offer?.status === '审批中'
   const canIssue = offer?.status === '已通过'
@@ -206,7 +206,7 @@ export default function OfferDetail() {
               className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
-              提交审批
+              {offer?.status === '已驳回' ? '重新提交审批' : '提交审批'}
             </button>
           )}
           {canIssue && (

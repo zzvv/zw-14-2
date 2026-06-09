@@ -114,12 +114,21 @@ router.post('/:id/submit', async (req, res) => {
     const { operator } = req.body;
     const doc = await Offer.findById(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: 'Offer不存在' });
-    if (doc.status !== '草稿') return res.status(400).json({ success: false, message: '仅草稿状态可提交审批' });
+    if (doc.status !== '草稿' && doc.status !== '已驳回') {
+      return res.status(400).json({ success: false, message: '仅草稿或已驳回状态可提交审批' });
+    }
 
     doc.status = '审批中';
     doc.currentApprovalLevel = 1;
+    doc.rejectedReason = undefined;
+
     if (doc.approvalNodes && doc.approvalNodes.length > 0) {
-      doc.approvalNodes[0].status = '待审批';
+      doc.approvalNodes.forEach(node => {
+        node.status = '待审批';
+        node.approver = undefined;
+        node.approvedAt = undefined;
+        node.comment = undefined;
+      });
     }
     doc.createdBy = operator || doc.createdBy;
 
@@ -127,7 +136,9 @@ router.post('/:id/submit', async (req, res) => {
     if (candidate && candidate.flowStatus === '进行中') {
       const currentIdx = STAGES.indexOf(candidate.currentStage);
       const approveIdx = STAGES.indexOf('录用审批');
-      if (currentIdx < approveIdx) {
+      const hrIdx = STAGES.indexOf('HR面');
+
+      if (currentIdx <= hrIdx || currentIdx < approveIdx) {
         advanceCandidateToStage(candidate, '录用审批', operator);
         await candidate.save();
       }
