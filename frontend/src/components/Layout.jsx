@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Briefcase, Users, CalendarDays, BookOpen } from 'lucide-react'
+import { LayoutDashboard, Briefcase, Users, CalendarDays, BookOpen, FileSignature } from 'lucide-react'
 
 const navItems = [
   { path: '/', label: '仪表盘', icon: LayoutDashboard },
   { path: '/positions', label: '职位管理', icon: Briefcase },
   { path: '/candidates', label: '候选人', icon: Users },
   { path: '/interviews', label: '面试安排', icon: CalendarDays },
+  { path: '/offers', label: 'Offer管理', icon: FileSignature },
   { path: '/talent-pool', label: '人才库', icon: BookOpen },
 ]
 
